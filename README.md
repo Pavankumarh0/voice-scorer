@@ -1,0 +1,189 @@
+# Pronunciation Scorer
+
+Upload a 30–45 second English audio clip and get back an **overall pronunciation
+score** plus **word- and phoneme-level feedback** that highlights
+mispronunciations, omissions, and unclear sounds — feedback a learner can act on.
+
+- **Frontend** — Next.js (TypeScript) → Vercel
+- **Backend** — FastAPI (Docker) → Render
+- **Scoring** — Azure AI Speech, Pronunciation Assessment (region: Central India)
+
+No database. No object storage. No accounts. The audio exists only as an
+in-request temp file and is deleted the moment scoring returns.
+
+```
+Browser (Next.js / Vercel)
+  └─ HTTPS multipart: audio + optional reference text
+     └─ FastAPI (Docker / Render, India)
+        ├─ ffprobe duration check (30–45s) → 400 if outside
+        ├─ ffmpeg → 16 kHz mono 16-bit PCM WAV
+        ├─ Azure continuous recognition + Pronunciation Assessment
+        └─ delete temp file in `finally` (nothing persisted)
+```
+
+---
+
+## Repository layout
+
+```
+backend/    FastAPI service + Dockerfile (ffmpeg baked in)
+frontend/   Next.js app (App Router, Tailwind)
+```
+
+---
+
+## Local development
+
+### 1. Backend
+
+Requires Docker (ffmpeg/ffprobe come from the image), **or** local Python 3.11 +
+ffmpeg installed on PATH.
+
+```bash
+cd backend
+cp .env.example .env        # fill in your Azure key
+```
+
+**With Docker (recommended — matches production):**
+
+```bash
+docker build -t pron-scorer-api .
+docker run --rm -p 8000:8000 --env-file .env pron-scorer-api
+```
+
+**With local Python:**
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Check it: `curl http://localhost:8000/health` →
+`{"status":"ok","azure_configured":true}`.
+
+### 2. Frontend
+
+```bash
+cd frontend
+cp .env.local.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm install
+npm run dev                          # http://localhost:3000
+```
+
+---
+
+## Environment variables
+
+**backend/.env**
+
+| Var | Example | Notes |
+| --- | --- | --- |
+| `AZURE_SPEECH_KEY` | `abc123…` | From your Azure Speech resource. Server-side only. |
+| `AZURE_SPEECH_REGION` | `centralindia` | Must match the resource's region. |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,https://your-app.vercel.app` | Comma-separated, no trailing slash. |
+
+**frontend/.env.local**
+
+| Var | Example | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | `https://your-api.onrender.com` | Backend base URL, no trailing slash. |
+
+---
+
+## Provisioning Azure Speech
+
+1. Azure Portal → **Create a resource** → **Speech**.
+2. Region: **Central India** (keeps processing in-country).
+3. After creation → **Keys and Endpoint** → copy **Key 1** and the region.
+4. Put them in `backend/.env` locally, and in Render's env vars for production.
+
+---
+
+## Deploy
+
+### Backend → Render
+
+1. New **Web Service** from this repo, **Root Directory** = `backend`, runtime
+   **Docker**.
+2. Env vars: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION=centralindia`,
+   `ALLOWED_ORIGINS` (your Vercel URL).
+3. Health check path: `/health`. Pick an India/Singapore region for locality.
+
+> Note: on Render's free tier the service sleeps when idle, so the **first**
+> request after a while has a cold-start delay. The UI shows a "server may be
+> waking up" message during scoring.
+
+### Frontend → Vercel
+
+1. Import the repo, **Root Directory** = `frontend`.
+2. Env var: `NEXT_PUBLIC_API_URL` = your Render service URL.
+3. After the first deploy, add the Vercel URL to the backend's `ALLOWED_ORIGINS`
+   on Render and redeploy the backend.
+
+---
+
+## API
+
+### `POST /score`
+
+Multipart form:
+
+- `audio` — the audio file (any format ffmpeg can decode).
+- `reference_text` — optional. Provided → **scripted** (more accurate). Empty →
+  **unscripted** (scored against Azure's own recognition).
+
+Response `200`:
+
+```json
+{
+  "overall": 87.4,
+  "accuracy": 89.1,
+  "fluency": 85.0,
+  "completeness": 100.0,
+  "prosody": 82.3,
+  "scripted": false,
+  "words": [
+    {
+      "word": "pronunciation",
+      "accuracy": 62.0,
+      "error_type": "Mispronunciation",
+      "phonemes": [{ "phoneme": "n", "accuracy": 41.0 }]
+    }
+  ]
+}
+```
+
+Errors: `400` (duration outside 30–45s / undecodable audio), `422` (no speech
+recognized), `502` (Azure error), `503` (server missing Azure credentials).
+
+---
+
+## Privacy — DPDP Act 2023 posture
+
+Design principle: **treat the audio as personal data and keep the data footprint
+at zero.**
+
+- **Consent** — an explicit, standalone checkbox gates the upload, with a
+  plain-language notice: what's collected (the audio + optional text), the single
+  purpose (pronunciation scoring), that nothing is stored, and a grievance
+  contact.
+- **Storage & retention** — none. No DB, no accounts, no object storage. The
+  audio lives only as an in-request temp file, deleted in a `finally`; it is never
+  written to logs. Purpose limitation and erasure hold by construction.
+- **Data residency** — frontend on Vercel, backend pinned to an Indian region,
+  Azure Speech provisioned in Central India → audio processed in-country.
+- **Security** — HTTPS end to end, the Azure key only in server-side env vars, no
+  audio in application logs.
+
+> Set a real grievance contact in `frontend/components/ConsentGate.tsx`
+> (`GRIEVANCE_EMAIL`) before going live.
+
+---
+
+## Non-goals (v1)
+
+No mic capture, waveform playback, history, or accounts — all deliberately out of
+scope to preserve the zero-persistence default. See the architecture note for the
+"next week" roadmap (progress tracking behind consented, region-locked storage; a
+DIY Whisper + wav2vec2 phoneme pipeline; in-browser recording).

@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: radial-gradient(
+      120% 120% at 50% 0%,
+      #f4e7dd 0%,
+      #ead9cd 55%,
+      #e3cdbe 100%
+    )
+    fixed;
+  color: #2a2622;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Frosted white panel used across the app. */
+.frost {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Subtle rise-in used on results. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
