@@ -130,6 +130,24 @@ works).
 4. (Optional, for the India residency story) set the project's Function Region
    to **Mumbai (bom1)** — the app is largely static, so this is cosmetic.
 
+#### Frontend ↔ backend: direct (CORS) vs. same-origin proxy
+
+Two supported ways for the browser to reach the backend:
+
+- **Direct + CORS (default, recommended for file uploads):** the browser calls
+  the Render URL directly. Set `NEXT_PUBLIC_API_URL` = Render URL and list the
+  Vercel origin in the backend's `ALLOWED_ORIGINS`. No extra hop, no upload-size
+  middleman.
+- **Same-origin proxy (no CORS):** the browser calls `/api/backend/*` and Vercel
+  proxies to Render via the rewrite in [`next.config.mjs`](frontend/next.config.mjs).
+  Set `NEXT_PUBLIC_API_URL=/api/backend` **and** `BACKEND_ORIGIN` = Render URL.
+  Cleaner origin, but audio POSTs flow through Vercel (mind its request-size
+  limits).
+
+> Note: Vercel deploys a **single** service (the frontend). It has no multi-service
+> config — the backend is a Docker service on Render, reached by whichever option
+> above you pick.
+
 ---
 
 ## API
