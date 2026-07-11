@@ -1,5 +1,7 @@
 # Pronunciation Scorer
 
+**🔴 Live demo: [voice-scorer.vercel.app](https://voice-scorer.vercel.app/)**
+
 Upload a 30–45 second English audio clip and get back an **overall pronunciation
 score** plus **word- and phoneme-level feedback** that highlights
 mispronunciations, omissions, and unclear sounds — feedback a learner can act on.
