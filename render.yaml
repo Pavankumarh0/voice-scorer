@@ -23,3 +23,8 @@ services:
       # e.g. https://voice-scorer.vercel.app  (add http://localhost:3000 for local testing)
       - key: ALLOWED_ORIGINS
         sync: false
+      # OpenAI — optional coaching layer. Secret: paste in the dashboard.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
