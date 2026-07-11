@@ -1,0 +1,25 @@
+# Render Blueprint — backend only (the frontend deploys to Vercel).
+# In Render: New + → Blueprint → pick this repo. Render reads this file.
+services:
+  - type: web
+    name: voice-scorer-api
+    runtime: docker
+    # Monorepo: the API lives in backend/.
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Render has no India region; Singapore is the closest for latency to India.
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Secret — leave blank here; paste Key 1 in the Render dashboard.
+      - key: AZURE_SPEECH_KEY
+        sync: false
+      # Must match the region where your Azure Speech resource was created.
+      - key: AZURE_SPEECH_REGION
+        value: eastus
+      # Set to your Vercel origin(s), comma-separated, no trailing slash.
+      # e.g. https://voice-scorer.vercel.app  (add http://localhost:3000 for local testing)
+      - key: ALLOWED_ORIGINS
+        sync: false

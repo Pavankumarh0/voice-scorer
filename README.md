@@ -104,11 +104,19 @@ npm run dev                          # http://localhost:3000
 
 ### Backend → Render
 
-1. New **Web Service** from this repo, **Root Directory** = `backend`, runtime
-   **Docker**.
-2. Env vars: `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION=centralindia`,
-   `ALLOWED_ORIGINS` (your Vercel URL).
-3. Health check path: `/health`. Pick an India/Singapore region for locality.
+**Easiest — Blueprint:** in Render, **New + → Blueprint → select this repo**.
+It reads [`render.yaml`](render.yaml) (Docker service from `backend/`, health
+check `/health`, Singapore region). During apply you'll be prompted for the two
+`sync: false` secrets: **`AZURE_SPEECH_KEY`** (Key 1) and **`ALLOWED_ORIGINS`**
+(your Vercel URL). Confirm **`AZURE_SPEECH_REGION`** matches your Azure resource
+(the blueprint defaults it to `eastus`).
+
+**Manual alternative:** New **Web Service** from this repo, **Root Directory** =
+`backend`, runtime **Docker**; set `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`,
+`ALLOWED_ORIGINS`; health check path `/health`.
+
+> Render has no India region — Singapore is the closest. If in-country residency
+> matters, that constraint lives with the compute host, not this config.
 
 > Note: on Render's free tier the service sleeps when idle, so the **first**
 > request after a while has a cold-start delay. The UI shows a "server may be
