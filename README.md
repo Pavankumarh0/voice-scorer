@@ -116,10 +116,19 @@ npm run dev                          # http://localhost:3000
 
 ### Frontend → Vercel
 
-1. Import the repo, **Root Directory** = `frontend`.
+This is a monorepo, so Vercel only builds the `frontend/` service (the backend
+lives on Render). The one required setting is the **Root Directory**; build
+config and headers come from [`frontend/vercel.json`](frontend/vercel.json)
+(which also sends `Permissions-Policy: microphone=(self)` so hold-to-speak
+works).
+
+1. Import the repo → **Root Directory** = `frontend` (Project Settings →
+   General → Root Directory). Vercel then reads `frontend/vercel.json`.
 2. Env var: `NEXT_PUBLIC_API_URL` = your Render service URL.
 3. After the first deploy, add the Vercel URL to the backend's `ALLOWED_ORIGINS`
    on Render and redeploy the backend.
+4. (Optional, for the India residency story) set the project's Function Region
+   to **Mumbai (bom1)** — the app is largely static, so this is cosmetic.
 
 ---
 
