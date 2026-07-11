@@ -14,6 +14,16 @@ export interface Word {
   phonemes: Phoneme[];
 }
 
+export interface CoachingTip {
+  title: string;
+  detail: string;
+}
+
+export interface Coaching {
+  summary: string;
+  tips: CoachingTip[];
+}
+
 export interface ScoreResponse {
   overall: number;
   accuracy: number;
@@ -22,4 +32,5 @@ export interface ScoreResponse {
   prosody: number;
   scripted: boolean;
   words: Word[];
+  coaching: Coaching | null;
 }

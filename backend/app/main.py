@@ -12,7 +12,7 @@ import os
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import audio, scoring
+from . import audio, coaching, scoring
 from .config import get_settings
 from .models import ScoreResponse
 
@@ -35,6 +35,12 @@ app.add_middleware(
 @app.on_event("startup")
 def _check_config() -> None:
     """Fail loudly at boot when Azure isn't configured — not deep in a request."""
+    logger.info(
+        "OpenAI coaching %s.",
+        "enabled (model=%s)" % settings.openai_model
+        if settings.openai_configured
+        else "disabled (no key) — scoring works without it",
+    )
     if settings.azure_configured:
         logger.info("Azure Speech configured (region=%s).", settings.azure_speech_region)
     else:
@@ -87,6 +93,10 @@ async def score(
 
         # 4. Score.
         result = scoring.assess(wav_path, reference_text)
+
+        # 5. Optional AI coaching from the derived scores (never the audio).
+        result["coaching"] = coaching.generate_coaching(result)
+
         return ScoreResponse(**result)
 
     finally:

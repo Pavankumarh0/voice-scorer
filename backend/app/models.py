@@ -17,6 +17,16 @@ class Word(BaseModel):
     phonemes: list[Phoneme] = []
 
 
+class CoachingTip(BaseModel):
+    title: str
+    detail: str
+
+
+class Coaching(BaseModel):
+    summary: str
+    tips: list[CoachingTip] = []
+
+
 class ScoreResponse(BaseModel):
     overall: float
     accuracy: float
@@ -26,3 +36,5 @@ class ScoreResponse(BaseModel):
     # True when the user supplied reference text (scripted assessment).
     scripted: bool
     words: list[Word] = []
+    # AI-generated coaching (OpenAI). None when OpenAI isn't configured/available.
+    coaching: Coaching | None = None

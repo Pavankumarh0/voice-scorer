@@ -6,6 +6,32 @@
   color-scheme: light;
 }
 
+/* Design tokens for the AnomalousMatterHero component (components/ui).
+   Space-separated HSL channels so `hsl(var(--token) / <alpha>)` works.
+   These vars are only referenced by that component, so they don't affect
+   the rest of the app. */
+:root {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --sky-300: 203 92% 53%;
+  --gray-300: 0 0% 70%;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-long {
+  animation: fadeIn 1.5s ease-out both;
+}
+
 body {
   background: radial-gradient(
       120% 120% at 50% 0%,

@@ -7,6 +7,7 @@ mispronunciations, omissions, and unclear sounds — feedback a learner can act 
 - **Frontend** — Next.js (TypeScript) → Vercel
 - **Backend** — FastAPI (Docker) → Render
 - **Scoring** — Azure AI Speech, Pronunciation Assessment (region: Central India)
+- **Coaching** — OpenAI turns the scores into short, actionable tips (optional; off when no key)
 
 No database. No object storage. No accounts. The audio exists only as an
 in-request temp file and is deleted the moment scoring returns.
@@ -206,6 +207,10 @@ at zero.**
 - **Storage & retention** — none. No DB, no accounts, no object storage. The
   audio lives only as an in-request temp file, deleted in a `finally`; it is never
   written to logs. Purpose limitation and erasure hold by construction.
+- **Processors** — the **audio** goes only to Azure AI Speech. The **derived
+  results** (scores + flagged words, never the audio) are sent to **OpenAI** to
+  generate coaching tips; this is disclosed in the consent notice and is disabled
+  automatically when `OPENAI_API_KEY` is unset.
 - **Data residency** — frontend on Vercel, backend pinned to an Indian region,
   Azure Speech provisioned in Central India → audio processed in-country.
 - **Security** — HTTPS end to end, the Azure key only in server-side env vars, no

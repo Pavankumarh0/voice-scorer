@@ -16,7 +16,9 @@ export default function ConsentGate({
         We process your audio — whether you upload a file or record by holding to
         speak — along with the optional text you type, for a single purpose:{" "}
         <span className="font-medium text-ink">scoring your pronunciation</span>.
-        It is sent to Microsoft Azure&apos;s Speech service for analysis, then{" "}
+        The audio is sent to Microsoft Azure&apos;s Speech service for analysis; the
+        resulting scores and flagged words (not the audio) are sent to OpenAI to
+        generate coaching tips. Your audio is then{" "}
         <span className="font-medium text-ink">deleted immediately</span>. Nothing
         is stored — no database, no account, no recordings kept. Questions or
         concerns:{" "}
