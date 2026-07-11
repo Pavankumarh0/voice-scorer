@@ -1,6 +1,11 @@
 import type { ScoreResponse } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Strip any trailing slash(es) so `${API_URL}/score` never becomes `…//score`
+// (a double slash 308-redirects and then trips CORS / 404s).
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(
+  /\/+$/,
+  ""
+);
 
 export async function scoreAudio(
   file: File,
